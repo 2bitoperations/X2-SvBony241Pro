@@ -1,14 +1,16 @@
-# udev rule for SVBony SV241 Pro USB Power Hub
+# udev rule for the SVBony SV241 Pro USB power hub (Linux)
 #
-# The SV241 Pro uses a QinHeng CH340/CH341 USB-UART bridge:
-#   idVendor  = 1a86  (QinHeng Electronics)
-#   idProduct = 7523  (CH340 serial converter)
+# The SV241 Pro's serial port is a QinHeng CH340 bridge (1a86:7523). Its
+# /dev/ttyUSBn number changes between boots and replugs, so this rule adds a
+# stable name, /dev/ttyUSBSV241Pro; use that as the port in TheSkyX.
 #
-# This rule creates a stable symlink /dev/ttyUSBSV241Pro so that the device
-# path does not change between reboots or re-plugs.
+# Access: the port is owned by the dialout group, so the user running TheSkyX
+# must be in it (install.sh checks; fix with: sudo usermod -aG dialout $USER).
 #
-# If you have other CH340/CH341 devices connected at the same time, add a
-# ATTRS{serial}=="<your-serial>" clause to distinguish them.  See README.md
-# for instructions on finding the serial number with `udevadm info`.
+# Other CH340 devices (mount cables, focusers) share this vendor/product id.
+# If one is plugged in at the same time, pin the rule to the hub's USB port:
+# add KERNELS=="<n-n.n>" from `udevadm info -a -n /dev/ttyUSBSV241Pro`.
+#
+# Install:  ./install.sh --udev   (or: make udev-install). Uses sudo.
 
 SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="ttyUSBSV241Pro"

@@ -1,8 +1,20 @@
-# Build artifacts
+# Build outputs
 *.o
 *.so
 *.dylib
 *.dll
+dist/
+
+# Python (tools/)
+.venv/
+__pycache__/
+*.pyc
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*~
 
 # macOS
 .DS_Store

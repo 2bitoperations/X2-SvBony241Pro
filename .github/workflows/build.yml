@@ -1,3 +1,7 @@
+# Build, dependency-check and package the plugin for every platform TheSkyX
+# runs on; on pushes to main, publish a GitHub release.
+# Shared verbatim between X2-SvBony241Pro and X2-ZWO-CAA-Rotator except PLUGIN.
+
 name: Build
 
 on:
@@ -5,92 +9,113 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+env:
+  PLUGIN: x2svbony241pro
+  VERSION_MAJOR: 1        # keep in sync with PLUGIN_VERSION_MAJOR in version.h
 
 jobs:
-  # -----------------------------------------------------------------------
-  # Matrix build: Linux, macOS, Windows
-  # Runs on every push to main and every PR.
-  # -----------------------------------------------------------------------
   build:
+    name: ${{ matrix.platform }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            platform: linux
-            artifact: libx2svbony241pro.so
-            installer: install.sh
+          # Linux builds run in Debian bullseye so the plugin needs only
+          # glibc 2.31 (Ubuntu 20.04+, Raspberry Pi OS bullseye+).
+          - platform: linux-x86_64
+            runner: ubuntu-latest
+            container: debian:bullseye
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+            container: debian:bullseye
+          # One universal (arm64 + x86_64) dylib.
+          - platform: macos-universal
+            runner: macos-latest
+          - platform: windows-x64
+            runner: windows-latest
 
-          - os: macos-latest
-            platform: macos
-            artifact: libx2svbony241pro.dylib
-            installer: install.sh
-
-          - os: windows-latest
-            platform: windows
-            artifact: libx2svbony241pro.dll
-            installer: install.ps1
-
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
 
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0   # needed for git rev-list --count
+      - name: Install build tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential git ca-certificates \
+              qtbase5-dev-tools qtchooser
+          git config --global --add safe.directory '*'
 
-      - name: Compute build number
-        id: ver
-        shell: bash
-        run: echo "n=$(git rev-list --count HEAD)" >> $GITHUB_OUTPUT
-
-      # ---- Linux / macOS ----
-      - name: Build (Linux/macOS)
-        if: runner.os != 'Windows'
-        run: make BUILD_NUMBER=${{ steps.ver.outputs.n }}
-
-      # ---- Windows: MSYS2 + MinGW64 ----
-      - name: Setup MSYS2
+      - name: Set up MSYS2 (Windows)
         if: runner.os == 'Windows'
         uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
           update: false
+          path-type: inherit     # use the runner's git
           install: >-
             mingw-w64-x86_64-gcc
             make
 
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0         # the build number is the commit count
+
+      - name: Compute build number
+        id: ver
+        shell: bash
+        run: echo "n=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
+
+      # `make dist` builds, runs scripts/check-deps.sh (fails on any
+      # non-system library dependency) and stages dist/<plugin>-<platform>/.
+      - name: Build (Linux / macOS)
+        if: runner.os != 'Windows'
+        run: make dist BUILD_NUMBER=${{ steps.ver.outputs.n }}
+
       - name: Build (Windows)
         if: runner.os == 'Windows'
         shell: msys2 {0}
-        run: make BUILD_NUMBER=${{ steps.ver.outputs.n }}
+        run: make dist BUILD_NUMBER=${{ steps.ver.outputs.n }}
 
-      # ---- Package ----
-      - name: Package
+      # Run the installer against an empty TheSkyX-shaped folder.
+      - name: Installer smoke test (Linux / macOS)
+        if: runner.os != 'Windows'
         shell: bash
         run: |
-          mkdir dist
-          cp "${{ matrix.artifact }}" dist/
-          cp sv241pro.ui dist/
-          cp "powercontrollist Svbony.txt" dist/
-          cp "${{ matrix.installer }}" dist/
+          tsx="$RUNNER_TEMP/tsx"
+          if [[ "$RUNNER_OS" == macOS ]]; then mkdir -p "$tsx/PlugIns"; else mkdir -p "$tsx/Resources/Common/PlugIns64"; fi
+          mkdir -p "$tsx/Resources/Common/Miscellaneous Files"
+          bash dist/*/install.sh --tsx "$tsx" --no-udev < /dev/null
+          find "$tsx" -type f
+          bash dist/*/install.sh --tsx "$tsx" --uninstall
+          test -z "$(find "$tsx" -type f)"
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - name: Installer smoke test (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $tsx = Join-Path $env:RUNNER_TEMP "tsx"
+          New-Item -ItemType Directory -Force "$tsx\Resources\Common\PlugIns64", "$tsx\Resources\Common\Miscellaneous Files" | Out-Null
+          $inst = Get-ChildItem dist\*\install.ps1 | Select-Object -First 1
+          & $inst.FullName -TsxPath $tsx
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem -Recurse -File $tsx | ForEach-Object { $_.FullName }
+          & $inst.FullName -TsxPath $tsx -Uninstall
+          if ((Get-ChildItem -Recurse -File $tsx).Count -ne 0) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: sv241pro-plugin-${{ matrix.platform }}
+          name: ${{ env.PLUGIN }}-${{ matrix.platform }}
           path: dist/
 
-  # -----------------------------------------------------------------------
-  # Auto-release on every push to main.
-  # Tag is v<major>.<git-commit-count> — always incrementing, no manual tagging.
-  # -----------------------------------------------------------------------
   release:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
-
     steps:
       - uses: actions/checkout@v4
         with:
@@ -98,24 +123,26 @@ jobs:
 
       - name: Compute version tag
         id: ver
-        run: |
-          N=$(git rev-list --count HEAD)
-          echo "tag=v1.${N}" >> $GITHUB_OUTPUT
+        run: echo "tag=v${VERSION_MAJOR}.$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           path: artifacts/
+          merge-multiple: true    # -> artifacts/<plugin>-<platform>/
 
+      # One zip per platform: <plugin>-<tag>-<platform>.zip containing a
+      # <plugin>-<platform>/ folder. Artifacts lose the exec bit; restore it.
       - name: Zip platform bundles
         run: |
           cd artifacts
+          chmod +x */install.sh 2>/dev/null || true
           for dir in */; do
-            zip -r "${dir%/}.zip" "$dir"
+            d="${dir%/}"
+            zip -r "${d/${PLUGIN}-/${PLUGIN}-${{ steps.ver.outputs.tag }}-}.zip" "$d"
           done
+          ls -l *.zip
 
-      - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: ${{ steps.ver.outputs.tag }}

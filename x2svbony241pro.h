@@ -15,6 +15,8 @@
 #include "licensedinterfaces/circuitlabels.h"
 #include "licensedinterfaces/serialportparams2interface.h"
 
+#include "version.h"
+
 #include <stdint.h>
 #include <string>
 #include <thread>

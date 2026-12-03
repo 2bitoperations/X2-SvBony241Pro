@@ -1,7 +1,8 @@
 # X2 Power Control Driver — SVBony SV241 Pro USB Power Hub
 
 TheSkyX Professional Edition plugin that exposes the SVBony SV241 Pro as a
-**Power Control Box** device.
+**Power Control Box** device. It talks to the hub over its USB serial port and
+needs no other software.
 
 ---
 
@@ -28,42 +29,82 @@ TheSkyX Professional Edition plugin that exposes the SVBony SV241 Pro as a
 
 ---
 
-## Build & Install
+## Install
 
-**TL;DR:** `make clean install`
+Download the zip for your platform from the
+[latest release](https://github.com/2bitoperations/X2-SvBony241Pro/releases/latest),
+unzip it, and run the installer inside:
 
-| Target           | What it does                                                |
-|------------------|-------------------------------------------------------------|
-| `make`           | Build the shared library (validates UI file first)          |
-| `make install`   | Build + copy library, UI file, and hardware list to TheSkyX|
-| `make clean`     | Remove build artifacts                                      |
-| `make udev-install` | Install udev rule for stable device name (Linux, needs sudo)|
+| Platform | Zip | Installer |
+|---|---|---|
+| Windows 10/11, 64-bit | `x2svbony241pro-<ver>-windows-x64.zip` | double-click `install.cmd` |
+| macOS 10.13+, Apple Silicon or Intel | `x2svbony241pro-<ver>-macos-universal.zip` | `./install.sh` in Terminal |
+| Linux x86_64 (glibc 2.31+, e.g. Ubuntu 20.04+) | `x2svbony241pro-<ver>-linux-x86_64.zip` | `./install.sh` |
+| Linux arm64 (Raspberry Pi OS 64-bit bullseye+) | `x2svbony241pro-<ver>-linux-arm64.zip` | `./install.sh` |
 
-Prerequisites: GCC or Clang with C++11 support. No other dependencies.
+The plugin is a single self-contained library. Nothing else needs to be
+installed on any platform.
 
-Restart TheSkyX after `make install`, then select **SVBony SV241 Pro** from
-**Telescope > Power Control Box**.
+The installer finds TheSkyX from the location it records on first launch. If
+that doesn't work, point it at TheSkyX yourself: `./install.sh --tsx <folder>`,
+or `install.ps1 -TsxPath <folder>` on Windows. Uninstall with `--uninstall`
+(`-Uninstall` on Windows).
+
+**Linux:** the installer offers the udev rule (see below). It also warns if
+your user isn't in the `dialout` group, which TheSkyX needs to open the
+serial port.
+
+Restart TheSkyX, then select **SVBony SV241 Pro** under
+**Telescope Setup > Power Control Box**.
 
 ---
 
-## Stable Device Name (Linux)
+## Linux udev Rule
 
-Run `sudo make udev-install` to install a udev rule that creates the stable
-symlink `/dev/ttyUSBSV241Pro` → whichever `/dev/ttyUSBx` the device lands on.
-Replug the cable after installing. Use `/dev/ttyUSBSV241Pro` as the port in TheSkyX.
+[`99-sv241pro.rules`](99-sv241pro.rules) adds the stable name
+`/dev/ttyUSBSV241Pro`, which points at whichever `/dev/ttyUSBx` the hub lands
+on. Use it as the port in TheSkyX. `./install.sh` offers to install the rule;
+you can also run `./install.sh --udev-only` or `make udev-install` at any time.
+Replug the cable afterwards.
 
-> If you have multiple CH340/CH341 devices, you may need to pin the rule to a
-> specific USB port path (`KERNELS=="N-N.N"`) — run
+> If you have other CH340/CH341 devices, you may need to pin the rule to a
+> specific USB port path (`KERNELS=="N-N.N"`). Run
 > `udevadm info -a -n /dev/ttyUSBSV241Pro` to find it.
+
+---
+
+## Build from Source
+
+**TL;DR:** `make clean install`
+
+| Target | What it does |
+|---|---|
+| `make` | Build the plugin for this OS (validates the .ui file if `uic` is present) |
+| `make install` | Build, then run `./install.sh` |
+| `make udev-install` | Linux: install the udev rule (sudo) |
+| `make check-deps` | Fail if the plugin links anything a stock OS doesn't ship |
+| `make dist` | Build, check deps and stage the release folder in `dist/` |
+| `make clean` | Remove build artifacts |
+
+Prerequisites: a C++11 compiler and `make`. That means GCC on Linux, the
+Xcode command line tools on macOS, and MSYS2 MinGW64 (`mingw-w64-x86_64-gcc
+make`) on Windows. Nothing else is needed.
+
+CI ([`.github/workflows/build.yml`](.github/workflows/build.yml)) builds all
+four platforms. Every push to `main` publishes a `v1.<commit count>` release.
 
 ---
 
 ## Troubleshooting / Log File
 
-Errors are always written to `~/TheSkyX/x2svbony241pro.log` regardless of the
-in-app debug level setting. `tail -f` that file while connecting if things go
-wrong. Verbosity (Off / Errors / Commands / Full I/O) is set in the driver's
-settings dialog.
+Errors are always written to `x2svbony241pro.log` in TheSkyX's per-user
+folder, regardless of the debug setting:
+
+- **macOS / Linux:** `~/Library/Application Support/Software Bisque/TheSkyX Professional Edition/`
+- **Windows:** `Documents\Software Bisque\TheSkyX Professional Edition\`
+
+Set **Debug logging** in the settings dialog to *Commands* or *Full I/O* for
+more detail. Those messages also appear in TheSkyX's Communication Log window.
 
 ---
 
@@ -86,5 +127,5 @@ GPL-licensed work, this project is released under the same terms:
 
 **GNU General Public License v2.0 or later (GPL-2.0+)**
 
-See [https://www.gnu.org/licenses/gpl-2.0.html](https://www.gnu.org/licenses/gpl-2.0.html).
-Contributions welcome via pull request.
+See [LICENSE](LICENSE). TheSkyX X2 interface headers in `licensedinterfaces/`
+are © Software Bisque. Contributions welcome via pull request.

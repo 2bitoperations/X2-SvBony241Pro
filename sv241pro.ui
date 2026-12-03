@@ -44,7 +44,7 @@
 
              <item row="0" column="0">
               <widget class="QLabel" name="lblConnectionCaption">
-               <property name="text"><string>Connection :</string></property>
+               <property name="text"><string>Connection:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -56,7 +56,7 @@
 
              <item row="1" column="0">
               <widget class="QLabel" name="lblSensorCaption">
-               <property name="text"><string>Sensor data :</string></property>
+               <property name="text"><string>Sensor data:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -89,7 +89,7 @@
 
              <item row="0" column="0">
               <widget class="QLabel" name="lblAmbientTempCaption">
-               <property name="text"><string>Ambient temp :</string></property>
+               <property name="text"><string>Ambient temp:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -101,7 +101,7 @@
 
              <item row="1" column="0">
               <widget class="QLabel" name="lblHumidityCaption">
-               <property name="text"><string>Humidity :</string></property>
+               <property name="text"><string>Humidity:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -113,7 +113,7 @@
 
              <item row="2" column="0">
               <widget class="QLabel" name="lblDewPointCaption">
-               <property name="text"><string>Dew point :</string></property>
+               <property name="text"><string>Dew point:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -125,7 +125,7 @@
 
              <item row="3" column="0">
               <widget class="QLabel" name="lblLensTempCaption">
-               <property name="text"><string>Hub temp (SHT40) :</string></property>
+               <property name="text"><string>Hub temp (SHT40):</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -147,7 +147,7 @@
 
              <item row="0" column="0">
               <widget class="QLabel" name="lblVoltageCaption">
-               <property name="text"><string>Bus voltage :</string></property>
+               <property name="text"><string>Bus voltage:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -159,7 +159,7 @@
 
              <item row="1" column="0">
               <widget class="QLabel" name="lblCurrentCaption">
-               <property name="text"><string>Current :</string></property>
+               <property name="text"><string>Current:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -171,7 +171,7 @@
 
              <item row="2" column="0">
               <widget class="QLabel" name="lblPowerCaption">
-               <property name="text"><string>Power :</string></property>
+               <property name="text"><string>Power:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -193,7 +193,7 @@
 
              <item row="0" column="0">
               <widget class="QLabel" name="lblDC1Caption">
-               <property name="text"><string>DC Port 1 :</string></property>
+               <property name="text"><string>DC Port 1:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -202,7 +202,7 @@
              </item>
              <item row="0" column="2">
               <widget class="QLabel" name="lblDC2Caption">
-               <property name="text"><string>DC Port 2 :</string></property>
+               <property name="text"><string>DC Port 2:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -212,7 +212,7 @@
 
              <item row="1" column="0">
               <widget class="QLabel" name="lblDC3Caption">
-               <property name="text"><string>DC Port 3 :</string></property>
+               <property name="text"><string>DC Port 3:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -221,7 +221,7 @@
              </item>
              <item row="1" column="2">
               <widget class="QLabel" name="lblDC4Caption">
-               <property name="text"><string>DC Port 4 :</string></property>
+               <property name="text"><string>DC Port 4:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -231,7 +231,7 @@
 
              <item row="2" column="0">
               <widget class="QLabel" name="lblUSBCaption">
-               <property name="text"><string>USB Hub :</string></property>
+               <property name="text"><string>USB Hub:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -240,7 +240,7 @@
              </item>
              <item row="2" column="2">
               <widget class="QLabel" name="lblRegulatedCaption">
-               <property name="text"><string>Adj. Output :</string></property>
+               <property name="text"><string>Adj. Output:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -250,7 +250,7 @@
 
              <item row="3" column="0" colspan="2">
               <widget class="QLabel" name="lblRegulatedSetCaption">
-               <property name="text"><string>Set Adj. V :</string></property>
+               <property name="text"><string>Set Adj. V:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
                <property name="toolTip"><string>Desired output voltage for the adjustable regulated output (Circuit 7).
 Takes effect when the output is switched on, or immediately if already on.</string></property>
@@ -295,7 +295,7 @@ Takes effect when the output is switched on, or immediately if already on.</stri
 
              <item row="0" column="0">
               <widget class="QLabel" name="lblDew1ModeCaption">
-               <property name="text"><string>Mode :</string></property>
+               <property name="text"><string>Mode:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -308,7 +308,7 @@ Takes effect when the output is switched on, or immediately if already on.</stri
 
              <item row="1" column="0">
               <widget class="QLabel" name="lblDew1DutyCaption">
-               <property name="text"><string>Duty / fallback % :</string></property>
+               <property name="text"><string>Duty / fallback %:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
                <property name="toolTip"><string>In Manual mode: the fixed duty cycle sent to the device.
 In Auto mode: used as the fallback level when sensor reads fail (if fallback = On).</string></property>
@@ -329,7 +329,7 @@ In Auto mode: used as the fallback level when sensor reads fail (if fallback = O
 
              <item row="2" column="0">
               <widget class="QLabel" name="lblDew1AggressivenessCaption">
-               <property name="text"><string>Aggressiveness :</string></property>
+               <property name="text"><string>Aggressiveness:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
                <property name="toolTip"><string>Controls how quickly PWM ramps down as temperature rises above the dew point.
 1 = gentle (20°C window before reaching 0%).
@@ -352,7 +352,7 @@ In Auto mode: used as the fallback level when sensor reads fail (if fallback = O
 
              <item row="3" column="0">
               <widget class="QLabel" name="lblDew1FallbackCaption">
-               <property name="text"><string>Sensor failure :</string></property>
+               <property name="text"><string>Sensor failure:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
                <property name="toolTip"><string>What to do if the SHT40 sensor cannot be read.</string></property>
               </widget>
@@ -366,7 +366,7 @@ In Auto mode: used as the fallback level when sensor reads fail (if fallback = O
 
              <item row="4" column="0">
               <widget class="QLabel" name="lblDew1AutoDutyCaption">
-               <property name="text"><string>Computed duty :</string></property>
+               <property name="text"><string>Computed duty:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -388,7 +388,7 @@ In Auto mode: used as the fallback level when sensor reads fail (if fallback = O
 
              <item row="0" column="0">
               <widget class="QLabel" name="lblDew2ModeCaption">
-               <property name="text"><string>Mode :</string></property>
+               <property name="text"><string>Mode:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -401,7 +401,7 @@ In Auto mode: used as the fallback level when sensor reads fail (if fallback = O
 
              <item row="1" column="0">
               <widget class="QLabel" name="lblDew2DutyCaption">
-               <property name="text"><string>Duty / fallback % :</string></property>
+               <property name="text"><string>Duty / fallback %:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
                <property name="toolTip"><string>In Manual mode: the fixed duty cycle sent to the device.
 In Auto mode: used as the fallback level when sensor reads fail (if fallback = On).</string></property>
@@ -422,7 +422,7 @@ In Auto mode: used as the fallback level when sensor reads fail (if fallback = O
 
              <item row="2" column="0">
               <widget class="QLabel" name="lblDew2AggressivenessCaption">
-               <property name="text"><string>Aggressiveness :</string></property>
+               <property name="text"><string>Aggressiveness:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
                <property name="toolTip"><string>Controls how quickly PWM ramps down as temperature rises above the dew point.
 1 = gentle (20°C window before reaching 0%).
@@ -445,7 +445,7 @@ In Auto mode: used as the fallback level when sensor reads fail (if fallback = O
 
              <item row="3" column="0">
               <widget class="QLabel" name="lblDew2FallbackCaption">
-               <property name="text"><string>Sensor failure :</string></property>
+               <property name="text"><string>Sensor failure:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
                <property name="toolTip"><string>What to do if the SHT40 sensor cannot be read.</string></property>
               </widget>
@@ -459,7 +459,7 @@ In Auto mode: used as the fallback level when sensor reads fail (if fallback = O
 
              <item row="4" column="0">
               <widget class="QLabel" name="lblDew2AutoDutyCaption">
-               <property name="text"><string>Computed duty :</string></property>
+               <property name="text"><string>Computed duty:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
@@ -480,16 +480,20 @@ In Auto mode: used as the fallback level when sensor reads fail (if fallback = O
             <layout class="QHBoxLayout" name="layoutDebug">
              <item>
               <widget class="QLabel" name="lblDebugCaption">
-               <property name="text"><string>Verbosity :</string></property>
+               <property name="text"><string>Debug logging:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
-               <property name="toolTip"><string>0=Off, 1=Errors, 2=Commands, 3=Full I/O.
-Errors always logged to ~/TheSkyX/x2svbony241pro.log</string></property>
+               <property name="toolTip"><string>Off / Errors only / Commands / Full I/O.
+Errors are always written to x2svbony241pro.log in TheSkyX's user folder:
+Documents\Software Bisque\TheSkyX Professional Edition (Windows) or
+~/Library/Application Support/Software Bisque/TheSkyX Professional Edition (macOS, Linux).</string></property>
               </widget>
              </item>
              <item>
               <widget class="QComboBox" name="comboDebugLevel">
-               <property name="toolTip"><string>0=Off, 1=Errors, 2=Commands, 3=Full I/O.
-Errors always logged to ~/TheSkyX/x2svbony241pro.log</string></property>
+               <property name="toolTip"><string>Off / Errors only / Commands / Full I/O.
+Errors are always written to x2svbony241pro.log in TheSkyX's user folder:
+Documents\Software Bisque\TheSkyX Professional Edition (Windows) or
+~/Library/Application Support/Software Bisque/TheSkyX Professional Edition (macOS, Linux).</string></property>
                <item><property name="text"><string>Off</string></property></item>
                <item><property name="text"><string>Errors only</string></property></item>
                <item><property name="text"><string>Commands</string></property></item>

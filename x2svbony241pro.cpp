@@ -1,4 +1,5 @@
 #include "x2svbony241pro.h"
+#include "x2filelog.h"
 
 #include <string.h>
 #include <string>
@@ -170,71 +171,34 @@ X2Svbony241Pro::~X2Svbony241Pro()
 }
 
 // ---------------------------------------------------------------------------
-// logDebug
+// logDebug — minLevel: 1=Errors, 2=Commands, 3=Full I/O.
 //
-// Writes a formatted message to:
-//   1. The TheSkyX Communication Log window (via LoggerInterface::out) if
-//      m_nDebugLevel >= minLevel.
-//   2. A plain-text file (append mode, one fopen/fclose per call) at:
-//        $HOME/TheSkyX/x2svbony241pro.log   (preferred)
-//        /tmp/x2svbony241pro.log             (fallback if HOME is unset)
-//      Level-1 (Error) messages are always written to the file, regardless of
-//      m_nDebugLevel.  Levels 2 and 3 are gated by m_nDebugLevel as usual.
-//
-// This means connection failures and hard errors produce a persistent record
-// even when the user has not opened the TSX Communication Log window.
-//
-// minLevel: 1=Errors, 2=Commands, 3=Full I/O.
+// A message goes to TheSkyX's Communication Log window when the dialog's
+// debug level is >= minLevel, and to x2svbony241pro.log (see x2filelog.h for the
+// per-OS folder) under the same rule, except that errors (level 1) are always
+// written to the file so a failed connect leaves a record even with logging
+// off.
 // ---------------------------------------------------------------------------
 void X2Svbony241Pro::logDebug(int minLevel, const char* fmt, ...) const
 {
-    // Decide whether this message reaches each sink.
-    const bool bSendToTSX  = (m_pLogger != NULL) && (m_nDebugLevel >= minLevel);
-    const bool bSendToFile = (minLevel == 1) || (m_nDebugLevel >= minLevel);
-
-    if (!bSendToTSX && !bSendToFile)
+    const bool bToTSX  = (m_pLogger != NULL) && (m_nDebugLevel >= minLevel);
+    const bool bToFile = (minLevel == 1) || (m_nDebugLevel >= minLevel);
+    if (!bToTSX && !bToFile)
         return;
 
-    // Format the message body.
-    char szBuf[384];   // large enough for the dew-config summary line (~180 chars)
+    char szBuf[512];
     va_list args;
     va_start(args, fmt);
     vsnprintf(szBuf, sizeof(szBuf), fmt, args);
     va_end(args);
 
-    // --- TheSkyX Communication Log window ---
-    if (bSendToTSX)
-        m_pLogger->out(szBuf);
-
-    // --- Persistent file log ---
-    if (bSendToFile)
-    {
-        // Build log path: $HOME/TheSkyX/x2svbony241pro.log, or /tmp fallback.
-        char szLogPath[512];
-        const char* pszHome = getenv("HOME");
-        if (pszHome && pszHome[0] != '\0')
-            snprintf(szLogPath, sizeof(szLogPath),
-                     "%s/TheSkyX/x2svbony241pro.log", pszHome);
-        else
-            snprintf(szLogPath, sizeof(szLogPath),
-                     "/tmp/x2svbony241pro.log");
-
-        // Build a human-readable local timestamp.
-        char szTime[32];
-        time_t now = time(NULL);
-        struct tm* pTm = localtime(&now);
-        if (pTm)
-            strftime(szTime, sizeof(szTime), "%Y-%m-%d %H:%M:%S", pTm);
-        else
-            snprintf(szTime, sizeof(szTime), "0000-00-00 00:00:00");
-
-        FILE* pf = fopen(szLogPath, "a");
-        if (pf)
-        {
-            fprintf(pf, "[%s] %s\n", szTime, szBuf);
-            fclose(pf);
-        }
+    if (bToTSX) {
+        char szMsg[560];
+        snprintf(szMsg, sizeof(szMsg), "[SV241Pro] %s", szBuf);
+        m_pLogger->out(szMsg);
     }
+    if (bToFile)
+        x2FileLogAppend("x2svbony241pro.log", szBuf);
 }
 
 // ---------------------------------------------------------------------------
@@ -294,14 +258,13 @@ void X2Svbony241Pro::setPortName(const char* szPort)
 
 void X2Svbony241Pro::driverInfoDetailedInfo(BasicStringInterface& str) const
 {
-    str = "X2 Power Control driver for the SVBony SV241 Pro USB Power Hub. "
-          "Supports 4 x 12V DC outputs, 2 x dew heater ports (PWM 0-100%), "
-          "integrated USB hub power, and one adjustable voltage output (0-15.3V). "
-          "Environmental sensors: INA219 (power/voltage/current), "
-          "DS18B20 (lens temperature), SHT40 (ambient temperature & humidity).";
+    str = "SVBony SV241 Pro X2 plugin v" PLUGIN_VERSION_STRING " (" GIT_HASH "). "
+          "4 x 12V DC outputs, 2 x PWM dew heaters with auto dew-point tracking, "
+          "USB hub power and a 0-15.3V adjustable output, plus INA219 power, "
+          "DS18B20 and SHT40 sensor readouts.";
 }
 
-double X2Svbony241Pro::driverInfoVersion() const { return 1.0; }
+double X2Svbony241Pro::driverInfoVersion() const { return PLUGIN_VERSION_DOUBLE; }
 
 // ---------------------------------------------------------------------------
 // DeviceInfoInterface

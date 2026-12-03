@@ -7,8 +7,50 @@ Power Hub. See [README.md](README.md) for user-facing docs,
 ## Build & install
 
 **Always `make clean && make install`** — never cmake. Build must produce zero
-warnings. The `UI OK.` line from the install script confirms the .ui file
-passed XML validation.
+warnings. The `UI OK.` line confirms the .ui file passed `uic` validation (only
+when `uic` is installed).
+
+**Zero runtime dependencies is a hard rule.** The plugin must load on a stock
+Windows / macOS / Linux install with nothing extra installed:
+
+- Linux: `-static-libstdc++ -static-libgcc -Wl,--exclude-libs,ALL`; only glibc
+  may be NEEDED. CI builds in Debian bullseye so the floor is glibc 2.31.
+- macOS: one universal (arm64 + x86_64) dylib, min 10.13, ad-hoc signed after
+  `strip`. Only `/usr/lib` and `/System/Library` may be linked.
+- Windows: MSYS2 MinGW64 with `-static`; only Windows system DLLs may be
+  imported (no `libstdc++-6`, `libgcc_s_seh-1`, `libwinpthread-1`).
+- Everything is built `-fvisibility=hidden`; only `sbPlugInName2` and
+  `sbPlugInFactory2` are exported (`PlugInExport` in `main.h`).
+
+`make check-deps` (`scripts/check-deps.sh`) enforces all of this and runs in
+CI as part of `make dist`. Never add a library dependency to get around it.
+Vendor the source and compile it in instead.
+
+Targets: Linux x86_64, Linux arm64, macOS universal, Windows x64. All four are
+built by `.github/workflows/build.yml`, which also smoke-tests the installers
+against a fake TheSkyX folder. Every push to `main` publishes `v1.<commit count>`.
+
+## Kept identical with X2-ZWO-CAA-Rotator
+
+These files are shared verbatim (or below a "per-plugin settings" block)
+between this repo and `X2-ZWO-CAA-Rotator`. Change both together:
+
+| File | Per-repo part |
+|---|---|
+| `Makefile` | settings block at the top |
+| `install.sh` | settings block at the top |
+| `install.ps1`, `install.cmd` | settings block at the top (`.ps1` must stay ASCII) |
+| `.github/workflows/build.yml` | `env.PLUGIN` |
+| `scripts/check-deps.sh`, `version.h`, `x2filelog.h`, `main.h` | none (device names live in `main.cpp`) |
+
+Version: `<major>.<build>`, build = git commit count injected as
+`-DBUILD_NUMBER` by CI. `driverInfoDetailedInfo()` reports
+`<Name> X2 plugin v<ver> (<git hash>). <one-line description>`.
+
+Logging: `logDebug(minLevel, fmt, ...)`; 1=Errors, 2=Commands, 3=Full I/O.
+Messages go to TheSkyX's Communication Log when the dialog level is >=
+minLevel, and to `<plugin>.log` in TheSkyX's per-user folder (`x2filelog.h`).
+Errors always reach the file.
 
 ## Architecture
 
@@ -37,7 +79,6 @@ scoped by `m_nInstanceIndex`. `saveDewConfig`/`loadDewConfig` for dew settings;
 - **C++11** only (`-std=gnu++11`). No C++14/17. No exceptions. No RTTI except
   `dynamic_cast` in `queryAbstraction`.
 - Error returns: `SB_OK` / `ERR_*` from `sberrorx.h`. Never throw.
-- Logging: `logDebug(minLevel, fmt, ...)`. Level 1=Errors always go to file.
 - Do not add new base classes without updating `queryAbstraction`.
 - `licensedinterfaces/` is vendored (Software Bisque copyright). The
   `X2_FLAT_INCLUDES` patch in `x2guiinterface.h` is load-bearing — do not
@@ -46,7 +87,8 @@ scoped by `m_nInstanceIndex`. `saveDewConfig`/`loadDewConfig` for dew settings;
 ## UI file rules
 
 Widget naming: `lbl` `spin` `dblSpin` `combo` `btn` `grp` `progress` `chk`
-prefixes; layouts/spacers use plain descriptive names.
+prefixes; layouts/spacers use plain descriptive names. Caption labels end in
+`:` with no space before it ("Debug logging:").
 
 **`pushButtonOK` and `pushButtonCancel` must keep those exact names.** The X2
 framework hardcodes them to wire up accept/reject. Renaming breaks the OK button.
@@ -78,6 +120,10 @@ chip keeps running at its last real rate (115200 8N1), and later opens never
 touch RTS. Only the first open after the CH340 enumerates resets the box.
 Do not route Linux I/O back through `m_pSerX`, and do not set a real baud on
 the fd except in `portOpen()`/`portResetDevice()`.
+
+macOS and Windows still go through `SerXInterface` (the `port*()` helpers are
+`#if SB_LINUX_BUILD`). Whether their serial drivers pulse RTS on open, and so
+reset the box, hasn't been measured.
 
 ## Sensor decoding
 

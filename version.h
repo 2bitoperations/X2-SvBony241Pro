@@ -1,25 +1,32 @@
 #pragma once
 
-// Stringify helpers (needed to turn a -D macro integer into a string literal).
-#define _SV241PRO_STR(x) #x
-#define SV241PRO_STR(x)  _SV241PRO_STR(x)
+// version.h — plugin version. Shared verbatim between X2-SvBony241Pro and
+// X2-ZWO-CAA-Rotator.
+//
+// Version is <major>.<build>, where build is the git commit count, injected by
+// CI as -DBUILD_NUMBER=<n> (the same number as the v<major>.<n> release tag).
+// Local builds have no BUILD_NUMBER and report "<major>.0-dev".
 
-// Major version — increment manually for breaking/significant changes.
+#include <stdlib.h>
+
+#define X2_STR_(x) #x
+#define X2_STR(x)  X2_STR_(x)
+
+// Increment manually for breaking/significant changes (and in build.yml's tag).
 #define PLUGIN_VERSION_MAJOR 1
 
-// BUILD_NUMBER is injected by CI as -DBUILD_NUMBER=<git-commit-count>.
-// Local builds omit it; the version string degrades gracefully to just "1".
 #ifdef BUILD_NUMBER
-#  define PLUGIN_VERSION_STRING SV241PRO_STR(PLUGIN_VERSION_MAJOR) "." SV241PRO_STR(BUILD_NUMBER)
+#  define PLUGIN_VERSION_STRING X2_STR(PLUGIN_VERSION_MAJOR) "." X2_STR(BUILD_NUMBER)
 #else
-#  define PLUGIN_VERSION_STRING SV241PRO_STR(PLUGIN_VERSION_MAJOR)
+#  define PLUGIN_VERSION_STRING X2_STR(PLUGIN_VERSION_MAJOR) ".0-dev"
 #endif
 
-// Numeric form returned by driverInfoVersion() (TheSkyX expects a double).
-#define PLUGIN_VERSION_DOUBLE  1.0
+// driverInfoVersion() must return a double; TheSkyX shows it in the driver
+// info. Note 1.19 and 1.190 both print as "1.19"-ish; the detailed info string
+// carries the exact version and git hash.
+#define PLUGIN_VERSION_DOUBLE  (atof(PLUGIN_VERSION_STRING))
 
-// Git commit hash injected at build time via -DGIT_HASH=\"...\".
-// Falls back to "unknown" when building outside a git tree.
+// Git commit hash injected by the Makefile via -DGIT_HASH=\"...\".
 #ifndef GIT_HASH
-#define GIT_HASH "unknown"
+#  define GIT_HASH "unknown"
 #endif
