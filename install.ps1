@@ -19,7 +19,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-# -- Per-plugin settings (the rest of this file is shared with X2-ZWO-CAA-Rotator) --
+# -- Per-plugin settings (the rest of this file is identical in all X2 plugins) --
 $PluginName   = "SVBony SV241 Pro"
 $LibName      = "libx2svbony241pro.dll"
 $UiFile       = "sv241pro.ui"

@@ -1,6 +1,7 @@
 # Build, dependency-check and package the plugin for every platform TheSkyX
 # runs on; on pushes to main, publish a GitHub release.
-# Shared verbatim between X2-SvBony241Pro and X2-ZWO-CAA-Rotator except PLUGIN.
+# Identical in all X2 plugins except env.PLUGIN. The major version comes from
+# VERSION_MAJOR in the Makefile.
 
 name: Build
 
@@ -13,7 +14,6 @@ on:
 
 env:
   PLUGIN: x2svbony241pro
-  VERSION_MAJOR: 1        # keep in sync with PLUGIN_VERSION_MAJOR in version.h
 
 jobs:
   build:
@@ -27,9 +27,11 @@ jobs:
           - platform: linux-x86_64
             runner: ubuntu-latest
             container: debian:bullseye
+            max_glibc: "2.31"
           - platform: linux-arm64
             runner: ubuntu-24.04-arm
             container: debian:bullseye
+            max_glibc: "2.31"
           # One universal (arm64 + x86_64) dylib.
           - platform: macos-universal
             runner: macos-latest
@@ -68,10 +70,13 @@ jobs:
         shell: bash
         run: echo "n=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
 
-      # `make dist` builds, runs scripts/check-deps.sh (fails on any
-      # non-system library dependency) and stages dist/<plugin>-<platform>/.
+      # `make dist` builds, runs `make check` (scripts/check-deps.sh fails on
+      # any non-system library dependency, plus plugin-specific checks) and
+      # stages dist/<plugin>-<platform>/.
       - name: Build (Linux / macOS)
         if: runner.os != 'Windows'
+        env:
+          MAX_GLIBC: ${{ matrix.max_glibc }}
         run: make dist BUILD_NUMBER=${{ steps.ver.outputs.n }}
 
       - name: Build (Windows)
@@ -123,7 +128,7 @@ jobs:
 
       - name: Compute version tag
         id: ver
-        run: echo "tag=v${VERSION_MAJOR}.$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
+        run: echo "tag=v$(make -s print-VERSION_MAJOR).$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/download-artifact@v4
         with:

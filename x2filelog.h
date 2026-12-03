@@ -1,7 +1,7 @@
 #pragma once
 
 // x2filelog.h — persistent plugin log file. Shared verbatim between
-// X2-SvBony241Pro and X2-ZWO-CAA-Rotator.
+// the X2 plugins (X2-SvBony241Pro, X2-ZWO-CAA-Rotator, X2-ZWO-EFW-FilterWheel).
 //
 // TheSkyX's Communication Log window is only visible while it is open, so the
 // plugins also append to a plain text file in TheSkyX's per-user folder (the

@@ -5,7 +5,8 @@
 #
 # The plugins must load on a stock install of each OS with nothing extra
 # installed, so every dynamic dependency has to be on the allow-list below.
-# Shared verbatim between X2-SvBony241Pro and X2-ZWO-CAA-Rotator.
+# Shared verbatim between the X2 plugins (X2-SvBony241Pro, X2-ZWO-CAA-Rotator,
+# X2-ZWO-EFW-FilterWheel).
 
 set -euo pipefail
 
@@ -30,6 +31,12 @@ case "$LIB" in
     # the plugin will load on.
     maxglibc="$(objdump -T "$LIB" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1 || true)"
     echo "  needs ${maxglibc:-no versioned glibc symbols}"
+    # CI sets MAX_GLIBC (e.g. 2.31) to enforce the supported floor. Local
+    # builds on a newer distro pick up newer symbols from its static libstdc++.
+    if [[ -n "${MAX_GLIBC:-}" && -n "$maxglibc" ]]; then
+        newest="$(printf '%s\n%s\n' "GLIBC_$MAX_GLIBC" "$maxglibc" | sort -V | tail -1)"
+        [[ "$newest" == "GLIBC_$MAX_GLIBC" ]] || bad "$maxglibc is newer than MAX_GLIBC=$MAX_GLIBC"
+    fi
 
     # Only the two X2 entry points should be exported.
     exports="$(nm -D --defined-only "$LIB" | awk '$2 ~ /^[TDBW]$/ {print $3}' | sort)"
@@ -69,7 +76,7 @@ case "$LIB" in
                 echo "  ok  $dep" ;;
             *) bad "$dep" ;;
         esac
-    done < <(objdump -p "$LIB" | sed -n 's/^\s*DLL Name: //p')
+    done < <("$(command -v x86_64-w64-mingw32-objdump || echo objdump)" -p "$LIB" | sed -n 's/^\s*DLL Name: //p')
     ;;
 
 *)
@@ -79,7 +86,7 @@ case "$LIB" in
 esac
 
 if [[ $fail -ne 0 ]]; then
-    echo "check-deps: FAILED — $LIB depends on libraries a stock OS doesn't have." >&2
+    echo "check-deps: FAILED — see NOT ALLOWED above. $LIB must load on a stock OS." >&2
     exit 1
 fi
 echo "check-deps: OK"

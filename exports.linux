@@ -1,0 +1,7 @@
+{
+  global:
+    sbPlugInName2;
+    sbPlugInFactory2;
+  local:
+    *;
+};

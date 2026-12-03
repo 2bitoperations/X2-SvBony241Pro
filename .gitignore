@@ -4,6 +4,7 @@
 *.dylib
 *.dll
 dist/
+obj-*/
 
 # Python (tools/)
 .venv/

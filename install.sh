@@ -10,12 +10,12 @@
 #   ./install.sh --tsx <dir>   use this TheSkyX folder instead of looking it up
 #
 # Run it from the folder holding the plugin files (the release zip, or the
-# repo after `make`). No sudo needed unless TheSkyX is owned by another user;
+# repo after `make`; with `make OUT=<dir>`, pass OUT=<dir> to find the library). No sudo needed unless TheSkyX is owned by another user;
 # the udev step asks for sudo itself.
 
 set -euo pipefail
 
-# ── Per-plugin settings (the rest of this file is shared with X2-ZWO-CAA-Rotator) ──
+# ── Per-plugin settings (the rest of this file is identical in all X2 plugins) ──
 PLUGIN_NAME="SVBony SV241 Pro"
 LIB_BASE="libx2svbony241pro"
 UI_FILE="sv241pro.ui"
@@ -171,8 +171,11 @@ if [[ "$ACTION" == uninstall ]]; then
 fi
 
 # ── Install ───────────────────────────────────────────────────────────────────
-for f in "$LIB_NAME" "$UI_FILE" "$LIST_FILE"; do
-    [[ -f "$SCRIPT_DIR/$f" ]] || fatal "$f not found next to this script (in a source checkout, run 'make' first)."
+LIB_SRC="${OUT:-$SCRIPT_DIR}/$LIB_NAME"
+[[ "$LIB_SRC" == /* ]] || LIB_SRC="$SCRIPT_DIR/$LIB_SRC"
+[[ -f "$LIB_SRC" ]] || fatal "$LIB_SRC not found (in a source checkout, run 'make' first, or set OUT=<build dir>)."
+for f in "$UI_FILE" "$LIST_FILE"; do
+    [[ -f "$SCRIPT_DIR/$f" ]] || fatal "$f not found next to this script."
 done
 
 info "Installing the $PLUGIN_NAME plugin into $TSX_PATH ..."
@@ -180,7 +183,7 @@ mkdir -p "$PLUGIN_DIR"
 # rm first: overwriting a loaded library in place can crash a running TheSkyX,
 # and on macOS it invalidates the code signature cache.
 rm -f "$PLUGIN_DIR/$LIB_NAME"
-cp "$SCRIPT_DIR/$LIB_NAME"   "$PLUGIN_DIR/";  info "  -> $PLUGIN_DIR/$LIB_NAME"
+cp "$LIB_SRC"               "$PLUGIN_DIR/";  info "  -> $PLUGIN_DIR/$LIB_NAME"
 cp "$SCRIPT_DIR/$UI_FILE"    "$PLUGIN_DIR/";  info "  -> $PLUGIN_DIR/$UI_FILE"
 cp "$SCRIPT_DIR/$LIST_FILE"  "$LIST_DIR/";    info "  -> $LIST_DIR/$LIST_FILE"
 chmod 755 "$PLUGIN_DIR/$LIB_NAME"

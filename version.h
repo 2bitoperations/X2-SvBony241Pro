@@ -1,7 +1,7 @@
 #pragma once
 
-// version.h — plugin version. Shared verbatim between X2-SvBony241Pro and
-// X2-ZWO-CAA-Rotator.
+// version.h — plugin version. Shared verbatim between the X2 plugins
+// (X2-SvBony241Pro, X2-ZWO-CAA-Rotator, X2-ZWO-EFW-FilterWheel).
 //
 // Version is <major>.<build>, where build is the git commit count, injected by
 // CI as -DBUILD_NUMBER=<n> (the same number as the v<major>.<n> release tag).
@@ -12,8 +12,10 @@
 #define X2_STR_(x) #x
 #define X2_STR(x)  X2_STR_(x)
 
-// Increment manually for breaking/significant changes (and in build.yml's tag).
-#define PLUGIN_VERSION_MAJOR 1
+// Set by the Makefile from VERSION_MAJOR (the release tag uses the same value).
+#ifndef PLUGIN_VERSION_MAJOR
+#  define PLUGIN_VERSION_MAJOR 1
+#endif
 
 #ifdef BUILD_NUMBER
 #  define PLUGIN_VERSION_STRING X2_STR(PLUGIN_VERSION_MAJOR) "." X2_STR(BUILD_NUMBER)

@@ -6,51 +6,64 @@ Power Hub. See [README.md](README.md) for user-facing docs,
 
 ## Build & install
 
-**Always `make clean && make install`** — never cmake. Build must produce zero
-warnings. The `UI OK.` line confirms the .ui file passed `uic` validation (only
-when `uic` is installed).
+Build out of tree: `make OUT=/tmp/<plugin>build check all`. The rclone Drive
+mount can't execute binaries, and building there would sync object files to
+Drive. `make OUT=<dir> install` installs from that folder. Never cmake. Builds
+must be warning-free. The `UI OK.` line confirms the .ui file passed `uic`
+validation (only when `uic` is installed).
 
 **Zero runtime dependencies is a hard rule.** The plugin must load on a stock
 Windows / macOS / Linux install with nothing extra installed:
 
 - Linux: `-static-libstdc++ -static-libgcc -Wl,--exclude-libs,ALL`; only glibc
-  may be NEEDED. CI builds in Debian bullseye so the floor is glibc 2.31.
-- macOS: one universal (arm64 + x86_64) dylib, min 10.13, ad-hoc signed after
-  `strip`. Only `/usr/lib` and `/System/Library` may be linked.
+  may be NEEDED. CI builds in Debian bullseye and enforces glibc <= 2.31
+  (`MAX_GLIBC`). Local builds on newer distros show newer glibc symbols
+  from their static libstdc++; that's expected.
+- macOS: one universal (arm64 + x86_64) dylib, min 10.13, ad-hoc signed.
+  Only `/usr/lib` and `/System/Library` may be linked.
 - Windows: MSYS2 MinGW64 with `-static`; only Windows system DLLs may be
   imported (no `libstdc++-6`, `libgcc_s_seh-1`, `libwinpthread-1`).
-- Everything is built `-fvisibility=hidden`; only `sbPlugInName2` and
-  `sbPlugInFactory2` are exported (`PlugInExport` in `main.h`).
+- Only `sbPlugInName2` and `sbPlugInFactory2` are exported:
+  `-fvisibility=hidden`, `PlugInExport` in `main.h`, and the
+  `exports.linux` / `exports.macos` linker lists.
+- C++11, `-fno-exceptions`.
 
-`make check-deps` (`scripts/check-deps.sh`) enforces all of this and runs in
-CI as part of `make dist`. Never add a library dependency to get around it.
+`make check` runs `scripts/check-deps.sh` (plus any plugin-specific checks)
+and is part of `make dist`. Never add a library dependency to get around it.
 Vendor the source and compile it in instead.
 
 Targets: Linux x86_64, Linux arm64, macOS universal, Windows x64. All four are
 built by `.github/workflows/build.yml`, which also smoke-tests the installers
-against a fake TheSkyX folder. Every push to `main` publishes `v1.<commit count>`.
+against a fake TheSkyX folder. Every push to `main` publishes
+`v<VERSION_MAJOR>.<commit count>`.
 
-## Kept identical with X2-ZWO-CAA-Rotator
+## Kept identical across the X2 plugins
 
-These files are shared verbatim (or below a "per-plugin settings" block)
-between this repo and `X2-ZWO-CAA-Rotator`. Change both together:
+X2-SvBony241Pro, X2-ZWO-CAA-Rotator and X2-ZWO-EFW-FilterWheel share these
+files verbatim, or verbatim apart from a marked per-plugin block. Change all
+three together:
 
 | File | Per-repo part |
 |---|---|
-| `Makefile` | settings block at the top |
-| `install.sh` | settings block at the top |
-| `install.ps1`, `install.cmd` | settings block at the top (`.ps1` must stay ASCII) |
+| `Makefile` | settings block at the top, "Per-plugin rules" at the bottom |
+| `install.sh` | title line, settings block at the top |
+| `install.ps1` | title line, settings block at the top (must stay ASCII, CRLF) |
 | `.github/workflows/build.yml` | `env.PLUGIN` |
-| `scripts/check-deps.sh`, `version.h`, `x2filelog.h`, `main.h` | none (device names live in `main.cpp`) |
+| `scripts/check-deps.sh`, `version.h`, `x2filelog.h`, `main.h`, `exports.linux`, `exports.macos`, `install.cmd`, `.gitignore` (above "Per-plugin") | none |
 
-Version: `<major>.<build>`, build = git commit count injected as
-`-DBUILD_NUMBER` by CI. `driverInfoDetailedInfo()` reports
+Version: `<VERSION_MAJOR>.<build>`. `VERSION_MAJOR` is set in the Makefile, and
+build is the git commit count, injected as `-DBUILD_NUMBER` by CI.
+`driverInfoDetailedInfo()` reports
 `<Name> X2 plugin v<ver> (<git hash>). <one-line description>`.
 
 Logging: `logDebug(minLevel, fmt, ...)`; 1=Errors, 2=Commands, 3=Full I/O.
-Messages go to TheSkyX's Communication Log when the dialog level is >=
-minLevel, and to `<plugin>.log` in TheSkyX's per-user folder (`x2filelog.h`).
-Errors always reach the file.
+Messages go to TheSkyX's Communication Log (prefixed `[<Plugin>]`) when the
+dialog level is >= minLevel, and to `<plugin>.log` in TheSkyX's per-user
+folder (`x2filelog.h`). Errors always reach the file.
+
+Dialogs: caption labels end in `:` with no space before it. The debug combo
+is captioned "Debug logging:" with items Off / Errors only / Commands /
+Full I/O, and its tooltip names the log file.
 
 ## Architecture
 
