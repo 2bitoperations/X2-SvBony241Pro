@@ -36,38 +36,51 @@
         <item>
          <layout class="QVBoxLayout" name="layoutLeftCol">
 
-          <!-- Device Status -->
+          <!-- Connected Device: same widget names in all X2 plugins (x2dialog.h).
+               The hub reports no firmware version or serial. -->
           <item>
-           <widget class="QGroupBox" name="grpStatus">
-            <property name="title"><string>Device Status</string></property>
+           <widget class="QGroupBox" name="grpDevice">
+            <property name="title"><string>Connected Device</string></property>
             <layout class="QGridLayout" name="layoutStatusGrid">
 
              <item row="0" column="0">
-              <widget class="QLabel" name="lblConnectionCaption">
-               <property name="text"><string>Connection:</string></property>
+              <widget class="QLabel" name="lblModel">
+               <property name="text"><string>Model:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
              <item row="0" column="1">
-              <widget class="QLabel" name="lblConnectionStatus">
+              <widget class="QLabel" name="lblModelVal">
                <property name="text"><string>—</string></property>
               </widget>
              </item>
 
              <item row="1" column="0">
+              <widget class="QLabel" name="lblConnectionCaption">
+               <property name="text"><string>Connection:</string></property>
+               <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+              </widget>
+             </item>
+             <item row="1" column="1">
+              <widget class="QLabel" name="lblConnectionStatus">
+               <property name="text"><string>—</string></property>
+              </widget>
+             </item>
+
+             <item row="2" column="0">
               <widget class="QLabel" name="lblSensorCaption">
                <property name="text"><string>Sensor data:</string></property>
                <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
               </widget>
              </item>
-             <item row="1" column="1">
+             <item row="2" column="1">
               <widget class="QLabel" name="lblSensorStatus">
                <property name="text"><string>—</string></property>
               </widget>
              </item>
 
              <!-- Warmup progress bar — shown only during 15 s post-reset warmup -->
-             <item row="2" column="0" colspan="2">
+             <item row="3" column="0" colspan="2">
               <widget class="QProgressBar" name="progressWarmup">
                <property name="minimum"><number>0</number></property>
                <property name="maximum"><number>15</number></property>
@@ -268,6 +281,23 @@ Takes effect when the output is switched on, or immediately if already on.</stri
               </widget>
              </item>
 
+            </layout>
+           </widget>
+          </item>
+
+          <!-- Startup Options -->
+          <item>
+           <widget class="QGroupBox" name="grpOptions">
+            <property name="title"><string>Startup Options</string></property>
+            <layout class="QVBoxLayout" name="layoutOptions">
+             <item>
+              <widget class="QCheckBox" name="chkRestoreOnConnect">
+               <property name="text"><string>Restore circuit states on connect</string></property>
+               <property name="toolTip"><string>When checked, all circuit on/off states saved at last disconnect will be
+re-applied after a successful connection is established.
+Dew heater modes, duty cycles, and auto settings are always restored.</string></property>
+              </widget>
+             </item>
             </layout>
            </widget>
           </item>
@@ -473,48 +503,50 @@ In Auto mode: used as the fallback level when sensor reads fail (if fallback = O
            </widget>
           </item>
 
-          <!-- Debug Logging -->
+          <!-- Plugin: identical in all X2 plugins; filled by x2FillPluginGroup() (x2dialog.h) -->
           <item>
-           <widget class="QGroupBox" name="grpDebug">
-            <property name="title"><string>Debug Logging</string></property>
-            <layout class="QHBoxLayout" name="layoutDebug">
-             <item>
-              <widget class="QLabel" name="lblDebugCaption">
-               <property name="text"><string>Debug logging:</string></property>
-               <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
-               <property name="toolTip"><string>Off / Errors only / Commands / Full I/O.
-Errors are always written to x2svbony241pro.log in TheSkyX's user folder:
-Documents\Software Bisque\TheSkyX Professional Edition (Windows) or
-~/Library/Application Support/Software Bisque/TheSkyX Professional Edition (macOS, Linux).</string></property>
+           <widget class="QGroupBox" name="grpPlugin">
+            <property name="title"><string>Plugin</string></property>
+            <layout class="QFormLayout" name="layoutPlugin">
+             <property name="labelAlignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+             <item row="0" column="0">
+              <widget class="QLabel" name="lblPluginVersion">
+               <property name="text"><string>Version:</string></property>
               </widget>
              </item>
-             <item>
+             <item row="0" column="1">
+              <widget class="QLabel" name="lblPluginVersionVal">
+               <property name="text"><string>—</string></property>
+               <property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property>
+              </widget>
+             </item>
+             <item row="1" column="0">
+              <widget class="QLabel" name="lblLogFile">
+               <property name="text"><string>Log file:</string></property>
+              </widget>
+             </item>
+             <item row="1" column="1">
+              <widget class="QLabel" name="lblLogFileVal">
+               <property name="text"><string>—</string></property>
+               <property name="wordWrap"><bool>true</bool></property>
+               <property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property>
+              </widget>
+             </item>
+             <item row="2" column="0">
+              <widget class="QLabel" name="lblDebugLevel">
+               <property name="text"><string>Debug logging:</string></property>
+               <property name="toolTip"><string>Off / Errors only / Commands / Full I/O.
+Errors are always written to the log file above, whatever this is set to.</string></property>
+              </widget>
+             </item>
+             <item row="2" column="1">
               <widget class="QComboBox" name="comboDebugLevel">
                <property name="toolTip"><string>Off / Errors only / Commands / Full I/O.
-Errors are always written to x2svbony241pro.log in TheSkyX's user folder:
-Documents\Software Bisque\TheSkyX Professional Edition (Windows) or
-~/Library/Application Support/Software Bisque/TheSkyX Professional Edition (macOS, Linux).</string></property>
+Errors are always written to the log file above, whatever this is set to.</string></property>
                <item><property name="text"><string>Off</string></property></item>
                <item><property name="text"><string>Errors only</string></property></item>
                <item><property name="text"><string>Commands</string></property></item>
                <item><property name="text"><string>Full I/O</string></property></item>
-              </widget>
-             </item>
-            </layout>
-           </widget>
-          </item>
-
-          <!-- Startup Options -->
-          <item>
-           <widget class="QGroupBox" name="grpOptions">
-            <property name="title"><string>Startup Options</string></property>
-            <layout class="QVBoxLayout" name="layoutOptions">
-             <item>
-              <widget class="QCheckBox" name="chkRestoreOnConnect">
-               <property name="text"><string>Restore circuit states on connect</string></property>
-               <property name="toolTip"><string>When checked, all circuit on/off states saved at last disconnect will be
-re-applied after a successful connection is established.
-Dew heater modes, duty cycles, and auto settings are always restored.</string></property>
               </widget>
              </item>
             </layout>

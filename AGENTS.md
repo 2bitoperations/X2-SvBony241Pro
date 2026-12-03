@@ -49,7 +49,8 @@ three together:
 | `install.sh` | title line, settings block at the top |
 | `install.ps1` | title line, settings block at the top (must stay ASCII, CRLF) |
 | `.github/workflows/build.yml` | `env.PLUGIN` |
-| `scripts/check-deps.sh`, `version.h`, `x2filelog.h`, `main.h`, `exports.linux`, `exports.macos`, `install.cmd`, `.gitignore` (above "Per-plugin") | none |
+| `scripts/check-deps.sh`, `version.h`, `x2filelog.h`, `x2dialog.h`, `main.h`, `exports.linux`, `exports.macos`, `install.cmd`, `.gitignore` (above "Per-plugin") | none |
+| `grpPlugin` block in the `.ui` | none (copy it verbatim; only indentation differs) |
 
 Version: `<VERSION_MAJOR>.<build>`. `VERSION_MAJOR` is set in the Makefile, and
 build is the git commit count, injected as `-DBUILD_NUMBER` by CI.
@@ -61,9 +62,20 @@ Messages go to TheSkyX's Communication Log (prefixed `[<Plugin>]`) when the
 dialog level is >= minLevel, and to `<plugin>.log` in TheSkyX's per-user
 folder (`x2filelog.h`). Errors always reach the file.
 
-Dialogs: caption labels end in `:` with no space before it. The debug combo
-is captioned "Debug logging:" with items Off / Errors only / Commands /
-Full I/O, and its tooltip names the log file.
+Dialogs share one frame (see `x2dialog.h`), top to bottom:
+
+1. `lblTitle`: the device's full name.
+2. `grpDevice` "Connected Device": `comboDevice` picker (if the plugin has
+   one), then `lblModelVal` / `lblFirmwareVal` / `lblSerialVal` (and any
+   device-specific rows). Fill them with `x2SetDeviceValue()` from **cached**
+   state only: the dialog never talks to the device to populate labels.
+3. Device-specific groups.
+4. `grpPlugin` "Plugin": Version, Log file, Debug logging
+   (`comboDebugLevel`). Filled by `x2FillPluginGroup()`. The XML block is
+   identical in every plugin.
+
+Caption labels end in `:` with no space before it; form layouts right-align
+captions (`labelAlignment`).
 
 ## Architecture
 

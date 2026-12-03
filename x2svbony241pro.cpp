@@ -1,5 +1,6 @@
 #include "x2svbony241pro.h"
 #include "x2filelog.h"
+#include "x2dialog.h"
 
 #include <string.h>
 #include <string>
@@ -2336,8 +2337,11 @@ int X2Svbony241Pro::execModalSettingsDialog()
             }
         }
 
-        // --- Debug level ---
-        uiex->setCurrentIndex("comboDebugLevel", m_nDebugLevel);
+        // Connected Device: the hub reports no firmware version or serial.
+        x2SetDeviceValue(uiex, "lblModelVal", m_bLinked, "SV241 Pro");
+
+        // Plugin (version, log file, debug level)
+        x2FillPluginGroup(uiex, "x2svbony241pro.log", m_nDebugLevel);
 
         // --- Dew heater settings ---
         for (int i = 0; i < 2; ++i)
