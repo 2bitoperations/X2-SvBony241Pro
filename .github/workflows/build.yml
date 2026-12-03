@@ -45,6 +45,10 @@ jobs:
       - name: Install build tools (Linux)
         if: runner.os == 'Linux'
         run: |
+          # bullseye left the regular mirrors when its LTS ended (Aug 2026).
+          sed -i -e 's|http://deb.debian.org/debian-security|http://archive.debian.org/debian-security|' \
+                 -e 's|http://deb.debian.org/debian|http://archive.debian.org/debian|' /etc/apt/sources.list
+          echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive
           apt-get update
           apt-get install -y --no-install-recommends build-essential git ca-certificates \
               qtbase5-dev-tools qtchooser

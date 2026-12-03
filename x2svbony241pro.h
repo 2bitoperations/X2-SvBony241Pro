@@ -2,7 +2,18 @@
 
 #include "licensedinterfaces/sberrorx.h"
 #include "licensedinterfaces/basicstringinterface.h"
+// Software Bisque's PowerControlDriverInterface declares isEstablishLinkAbortable() const,
+// which hides LinkInterface's non-const virtual (clang -Woverloaded-virtual,
+// GCC 13+ -Wall). Behaviour is unaffected (both return false); silence it
+// here rather than patch the vendored header.
+#if defined(__clang__) || defined(__GNUC__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Woverloaded-virtual"
+#endif
 #include "licensedinterfaces/powercontroldriverinterface.h"
+#if defined(__clang__) || defined(__GNUC__)
+#  pragma GCC diagnostic pop
+#endif
 #include "licensedinterfaces/serxinterface.h"
 #include "licensedinterfaces/theskyxfacadefordriversinterface.h"
 #include "licensedinterfaces/sleeperinterface.h"

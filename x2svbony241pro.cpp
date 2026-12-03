@@ -52,7 +52,9 @@ static const uint8_t kPortIndex[X2_NUM_CIRCUITS] =
 // ---------------------------------------------------------------------------
 // Protocol / timing constants
 // ---------------------------------------------------------------------------
+#if !defined(SB_LINUX_BUILD)   // Linux opens its own fd (see portOpen)
 static const int     kBaudRate              = 115200;
+#endif
 static const uint8_t kFrameHeader           = 0x24;
 static const uint8_t kStatusFailure         = 0xAA;
 
