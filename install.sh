@@ -71,7 +71,10 @@ udev_rule_installed() {
 install_udev_rule() {
     [[ -f "$SCRIPT_DIR/$UDEV_RULE" ]] || fatal "$UDEV_RULE not found next to this script."
     info "Installing udev rule /etc/udev/rules.d/$UDEV_RULE (sudo)..."
-    sudo install -m 644 "$SCRIPT_DIR/$UDEV_RULE" /etc/udev/rules.d/
+    # Read the rule as the user and write it as root: root may not be able to
+    # read the source folder (network or FUSE mounts).
+    sudo tee "/etc/udev/rules.d/$UDEV_RULE" < "$SCRIPT_DIR/$UDEV_RULE" > /dev/null
+    sudo chmod 644 "/etc/udev/rules.d/$UDEV_RULE"
     sudo udevadm control --reload-rules
     sudo udevadm trigger --subsystem-match="$UDEV_SUBSYSTEM" --action=add
     sudo udevadm settle || true
