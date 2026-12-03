@@ -118,9 +118,11 @@ maybe_udev() {
 
 check_serial_group() {
     [[ "$OS" == Linux && -n "$SERIAL_GROUP" ]] || return 0
-    if ! id -nG "${SUDO_USER:-$USER}" | tr ' ' '\n' | grep -qx "$SERIAL_GROUP"; then
-        warn "User ${SUDO_USER:-$USER} is not in the '$SERIAL_GROUP' group, so TheSkyX can't open the serial port."
-        warn "Fix: sudo usermod -aG $SERIAL_GROUP ${SUDO_USER:-$USER}   (then log out and back in)"
+    # $USER isn't always set (containers, cron, some sudo setups).
+    local who="${SUDO_USER:-$(id -un)}"
+    if ! id -nG "$who" | tr ' ' '\n' | grep -qx "$SERIAL_GROUP"; then
+        warn "User $who is not in the '$SERIAL_GROUP' group, so TheSkyX can't open the serial port."
+        warn "Fix: sudo usermod -aG $SERIAL_GROUP $who   (then log out and back in)"
     fi
 }
 
